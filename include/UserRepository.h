@@ -7,6 +7,12 @@
 
 #include "User.h"
 
+/*
+ * assumed: csv looks like this
+ * id,role,username,salt,hashedPassword,name,surname,address,companyName,isVat
+ * role: person/company/receptionist/admin
+ */
+
 class UserRepository {
  private:
   QString filePath;
@@ -29,7 +35,7 @@ class UserRepository {
   unsigned int nextUserIdFromCsv() const;
 
  public:
-  explicit UserRepository(const QString& filePath);
+  explicit UserRepository(const QString& filePath) : filePath(filePath) { ensureFileExists(); }
 
   // Find
   std::unique_ptr<User> findUserByUsername(const QString& username) const;
