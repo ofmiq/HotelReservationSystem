@@ -237,3 +237,43 @@ QString UserRepository::serializeUserToRow(const User& user) const {
 
   return str.join(',');
 }
+
+std::unique_ptr<User> UserRepository::findUserByUsername(const QString& username) const {
+  if (allUsersLoaded) {
+    for (const std::unique_ptr<User>& user : allUsers) {
+      if (user && user->getUsername() == username) {
+        return createUserFromFields(parseCsvLine(serializeUserToRow(*user)));
+      }
+    }
+    return nullptr;
+  }
+
+  QSaveFile file(filePath);
+  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    return nullptr;
+  }
+
+  QTextStream in(&file);
+  in.setEncoding(QStringConverter::Utf8);
+
+  bool isHeader = true;
+
+  while (!in.atEnd()) {
+    QString line = in.readLine();
+    if (line.trimmed().isEmpty()) {
+      continue;
+    }
+
+    if (isHeader) {
+      isHeader = false;
+      continue;
+    }
+
+    QStringList fields = parseCsvLine(line);
+    if (fields.size() > 2 && fields.at(2) == username) {
+      return createUserFromFields(fields);
+    }
+  }
+
+  return nullptr;
+}
