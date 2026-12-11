@@ -5,8 +5,10 @@
 #include <QFile>
 #include <QSaveFile>
 #include <QTextStream>
+#include <memory>
 
 #include "PasswordHasher.h"
+#include "User.h"
 
 bool UserRepository::writeAllLines(const QStringList& lines) const {
   QSaveFile file(filePath);
@@ -97,4 +99,101 @@ void UserRepository::seedDefaultAdmin() {
 
   QStringList lines = {header, adminRow};
   writeAllLines(lines);
+}
+
+std::unique_ptr<User> UserRepository::createUserFromFields(const QStringList& fields) const {
+  if (fields.size() < 5) {
+    return nullptr;
+  }
+
+  bool ok = false;
+  unsigned int id = fields.at(0).trimmed().toUInt(&ok);
+  if (id == 0 || !ok) {
+    return nullptr;
+  }
+
+  QString role = fields.at(1).trimmed();
+  if (role.isEmpty()) {
+    return nullptr;
+  }
+
+  QString username = fields.at(2).trimmed();
+  if (username.isEmpty()) {
+    return nullptr;
+  }
+
+  QByteArray salt = QByteArray::fromHex(fields.at(3).trimmed().toLatin1());
+  if (salt.isEmpty()) {
+    return nullptr;
+  }
+
+  QByteArray hashedPassword = QByteArray::fromHex(fields.at(4).trimmed().toLatin1());
+  if (hashedPassword.isEmpty()) {
+    return nullptr;
+  }
+
+  if (role == "admin") {
+    return std::make_unique<Admin>(id, username, salt, hashedPassword);
+  }
+
+  if (role == "receptionist") {
+    return std::make_unique<Receptionist>(id, username, salt, hashedPassword);
+  }
+
+  if (role == "person") {
+    if (fields.size() < 8) {
+      return nullptr;
+    }
+
+    QString name = fields.at(5).trimmed();
+    if (name.isEmpty()) {
+      return nullptr;
+    }
+
+    QString surname = fields.at(6).trimmed();
+    if (surname.isEmpty()) {
+      return nullptr;
+    }
+
+    QString address = fields.at(7).trimmed();
+    if (address.isEmpty()) {
+      return nullptr;
+    }
+
+    return std::make_unique<PersonalGuest>(id, username, salt, hashedPassword, name, surname,
+                                           address);
+  }
+
+  if (role == "company") {
+    if (fields.size() < 10) {
+      return nullptr;
+    }
+
+    QString name = fields.at(5).trimmed();
+    if (name.isEmpty()) {
+      return nullptr;
+    }
+
+    QString surname = fields.at(6).trimmed();
+    if (surname.isEmpty()) {
+      return nullptr;
+    }
+
+    QString address = fields.at(7).trimmed();
+    if (address.isEmpty()) {
+      return nullptr;
+    }
+
+    QString companyName = fields.at(8).trimmed();
+    if (companyName.isEmpty()) {
+      return nullptr;
+    }
+
+    bool isVat = (fields.at(9).trimmed() == "true");
+
+    return std::make_unique<CompanyGuest>(id, username, salt, hashedPassword, name, surname,
+                                          address, companyName, isVat);
+  }
+
+  return nullptr;
 }
