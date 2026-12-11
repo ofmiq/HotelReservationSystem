@@ -197,3 +197,43 @@ std::unique_ptr<User> UserRepository::createUserFromFields(const QStringList& fi
 
   return nullptr;
 }
+
+QString UserRepository::serializeUserToRow(const User& user) const {
+  QString id = QString::number(user.getId());
+  QString username = preprocessCsvField(user.getUsername());
+  QString salt = preprocessCsvField(QString::fromLatin1(user.getSalt().toHex()));
+  QString hashedPassword =
+      preprocessCsvField(QString::fromLatin1(user.getHashedPassword().toHex()));
+
+  QString role;
+  QString name;
+  QString surname;
+  QString address;
+  QString companyName;
+  QString isVat;
+
+  if (const PersonalGuest* person = dynamic_cast<const PersonalGuest*>(&user)) {
+    role = "person";
+    name = preprocessCsvField(person->getName());
+    surname = preprocessCsvField(person->getSurname());
+    address = preprocessCsvField(person->getAddress());
+  } else if (const CompanyGuest* company = dynamic_cast<const CompanyGuest*>(&user)) {
+    role = "company";
+    name = preprocessCsvField(company->getName());
+    surname = preprocessCsvField(company->getSurname());
+    address = preprocessCsvField(company->getAddress());
+    companyName = preprocessCsvField(company->getCompanyName());
+    isVat = company->isVatExempt() ? "true" : "false";
+  } else if (dynamic_cast<const Receptionist*>(&user)) {
+    role = "receptionist";
+  } else if (dynamic_cast<const Admin*>(&user)) {
+    role = "admin";
+  } else {
+    return "";
+  }
+
+  QStringList str = {id,   role,    username, salt,        hashedPassword,
+                     name, surname, address,  companyName, isVat};
+
+  return str.join(',');
+}
