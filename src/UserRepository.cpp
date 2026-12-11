@@ -277,3 +277,50 @@ std::unique_ptr<User> UserRepository::findUserByUsername(const QString& username
 
   return nullptr;
 }
+
+unsigned int UserRepository::nextUserIdFromCsv() const {
+  unsigned int maxId = 0;
+
+  if (allUsersLoaded) {
+    for (const std::unique_ptr<User>& user : allUsers) {
+      if (user) {
+        maxId = std::max(maxId, user->getId());
+      }
+    }
+    return maxId + 1;
+  }
+
+  QFile file(filePath);
+  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    return 1;
+  }
+
+  QTextStream in(&file);
+  in.setEncoding(QStringConverter::Utf8);
+
+  bool isHeader = true;
+  while (!in.atEnd()) {
+    QString line = in.readLine();
+    if (line.trimmed().isEmpty()) {
+      continue;
+    }
+
+    if (isHeader) {
+      isHeader = false;
+      continue;
+    }
+
+    QStringList fields = parseCsvLine(line);
+    if (fields.isEmpty()) {
+      continue;
+    }
+
+    bool ok = false;
+    unsigned int idTemp = fields.at(0).trimmed().toUInt(&ok);
+    if (ok) {
+      maxId = std::max(maxId, idTemp);
+    }
+  }
+
+  return maxId + 1;
+}
