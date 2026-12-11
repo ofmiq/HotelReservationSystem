@@ -408,3 +408,29 @@ bool UserRepository::loadAllUsers() {
   allUsersLoaded = true;
   return true;
 }
+
+bool UserRepository::addUser(std::unique_ptr<User> user) {
+  if (!user) {
+    return false;
+  }
+
+  if (isUsernameTakenInCsv(user->getUsername())) {
+    return false;
+  }
+
+  unsigned int id = nextUserIdFromCsv();
+  user->setId(id);
+
+  if (allUsersLoaded) {
+    allUsers.push_back(std::move(user));
+    return saveAllUsersToCsv();
+  }
+
+  QStringList lines = readAllLinesFromCsv();
+  if (lines.isEmpty()) {
+    lines.append("id,role,username,salt,hashedPassword,name,surname,address,companyName,isVat");
+  }
+
+  lines.append(serializeUserToRow(*user));
+  return writeAllLines(lines);
+}

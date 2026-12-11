@@ -20,6 +20,7 @@ class UserRepository {
   bool allUsersLoaded = false;
 
   // Helpers
+  QStringList readAllLinesFromCsv() const;
   QStringList parseCsvLine(const QString& line) const;
   QString preprocessCsvField(const QString& field) const;
   QString serializeUserToRow(const User& user) const;

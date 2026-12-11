@@ -21,6 +21,7 @@ class User {
   QByteArray getHashedPassword() const { return hashedPassword; }
 
   // Setters
+  void setId(const unsigned int id) { this->id = id; }
   void setUsername(const QString& username) { this->username = username; }
   void setSalt(const QByteArray& salt) { this->salt = salt; }
   void setHashedPassword(const QByteArray& hashedPassword) {
