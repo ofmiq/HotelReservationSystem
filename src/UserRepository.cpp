@@ -369,3 +369,42 @@ bool UserRepository::isUsernameTakenInCsv(const QString& username) const {
 
   return false;
 }
+
+void UserRepository::clearAllUsers() {
+  allUsers.clear();
+  allUsersLoaded = false;
+}
+
+bool UserRepository::loadAllUsers() {
+  QFile file(filePath);
+  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    return false;
+  }
+
+  clearAllUsers();
+
+  QTextStream in(&file);
+  in.setEncoding(QStringConverter::Utf8);
+
+  bool isHeader = true;
+  while (!in.atEnd()) {
+    QString line = in.readLine();
+    if (line.trimmed().isEmpty()) {
+      continue;
+    }
+
+    if (isHeader) {
+      isHeader = false;
+      continue;
+    }
+
+    QStringList fields = parseCsvLine(line);
+
+    if (std::unique_ptr<User> user = createUserFromFields(fields)) {
+      allUsers.push_back(std::move(user));
+    }
+  }
+
+  allUsersLoaded = true;
+  return true;
+}
