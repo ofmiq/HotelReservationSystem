@@ -25,6 +25,55 @@ bool UserRepository::writeAllLines(const QStringList& lines) const {
   return file.commit();
 }
 
+QStringList UserRepository::parseCsvLine(const QString& line) const {
+  QStringList fields;
+  QString current;
+  bool inQuotes = false;
+
+  for (int i = 0; i < line.size(); ++i) {
+    QChar ch = line.at(i);
+
+    if (inQuotes) {
+      if (ch == '"') {
+        if (i + 1 < line.size() && line.at(i + 1) == '"') {
+          current.append('"');
+          ++i;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        current.append(ch);
+      }
+    } else {
+      if (ch == '"') {
+        inQuotes = true;
+      } else if (ch == ',') {
+        fields.append(current);
+        current.clear();
+      } else {
+        current.append(ch);
+      }
+    }
+  }
+
+  fields.append(current);
+  return fields;
+}
+
+QString UserRepository::preprocessCsvField(const QString& field) const {
+  QString preprocessed = field;
+
+  preprocessed.replace('"', "\"\"");
+
+  bool needsQuotes = field.contains(',') || field.contains('\n');
+
+  if (needsQuotes) {
+    return '"' + preprocessed + '"';
+  }
+
+  return preprocessed;
+}
+
 void UserRepository::ensureFileExists() {
   QFile file(filePath);
 
