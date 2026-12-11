@@ -324,3 +324,48 @@ unsigned int UserRepository::nextUserIdFromCsv() const {
 
   return maxId + 1;
 }
+
+bool UserRepository::isUsernameTakenInCsv(const QString& username) const {
+  bool isTaken = false;
+
+  if (allUsersLoaded) {
+    for (const std::unique_ptr<User>& user : allUsers) {
+      if (user && user->getUsername() == username) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  QFile file(filePath);
+  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    return false;
+  }
+
+  QTextStream in(&file);
+  in.setEncoding(QStringConverter::Utf8);
+
+  bool isHeader = true;
+  while (!in.atEnd()) {
+    QString line = in.readLine();
+    if (line.trimmed().isEmpty()) {
+      continue;
+    }
+
+    if (isHeader) {
+      isHeader = false;
+      continue;
+    }
+
+    QStringList fields = parseCsvLine(line);
+    if (fields.size() < 3) {
+      continue;
+    }
+
+    if (fields.at(2).trimmed() == username) {
+      return true;
+    }
+  }
+
+  return false;
+}
