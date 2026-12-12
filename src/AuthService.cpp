@@ -61,3 +61,45 @@ AuthResult AuthService::registerPersonalGuest(const QString& username, const QSt
 
   return {true, {}};
 }
+
+AuthResult AuthService::registerCompanyGuest(const QString& username, const QString& password,
+                                             const QString& name, const QString& surname,
+                                             const QString& address, const QString& companyName,
+                                             bool isVat) {
+  QString trimmedUsername = username.trimmed();
+  if (trimmedUsername.isEmpty() || password.isEmpty()) {
+    return {false, AUTH_ERRORS::LOGIN_PASSWORD_EMPTY_ERROR};
+  }
+
+  AuthResult validation = validate(username, password);
+  if (!validation.ok) {
+    return validation;
+  }
+
+  QString trimmedName = name.trimmed();
+  QString trimmedSurname = surname.trimmed();
+  QString trimmedAddress = address.trimmed();
+  QString trimmedCompanyName = companyName.trimmed();
+
+  if (trimmedName.isEmpty() || trimmedSurname.isEmpty() || trimmedAddress.isEmpty() ||
+      trimmedCompanyName.isEmpty()) {
+    return {false, AUTH_ERRORS::DETAILS_EMPTY_ERROR};
+  }
+
+  if (repository.isUsernameTakenInCsv(trimmedUsername)) {
+    return {false, AUTH_ERRORS::LOGIN_TAKEN_ERROR};
+  }
+
+  QByteArray salt;
+  QByteArray hashedPassword = hashPassword(password, salt);
+
+  std::unique_ptr<User> user =
+      std::make_unique<CompanyGuest>(0, trimmedUsername, salt, hashedPassword, trimmedName,
+                                     trimmedSurname, trimmedAddress, trimmedCompanyName, isVat);
+
+  if (!repository.addUser(std::move(user))) {
+    return {false, AUTH_ERRORS::SAVE_ERROR};
+  }
+
+  return {true, {}};
+}
