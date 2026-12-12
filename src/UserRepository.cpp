@@ -484,3 +484,59 @@ bool UserRepository::updateUser(const User& updatedUser) {
 
   return writeAllLines(lines);
 }
+
+bool UserRepository::removeUserById(unsigned int id) {
+  if (id == 0) {
+    return false;
+  }
+
+  if (allUsersLoaded) {
+    bool removed = false;
+    for (std::vector<std::unique_ptr<User>>::iterator it = allUsers.begin();
+         it != allUsers.end();) {
+      if (*it && (*it)->getId() == id) {
+        it = allUsers.erase(it);
+        removed = true;
+      } else {
+        ++it;
+      }
+    }
+    if (!removed) {
+      return false;
+    }
+    return saveAllUsersToCsv();
+  }
+
+  QStringList lines = readAllLinesFromCsv();
+  if (lines.isEmpty()) {
+    return false;
+  }
+
+  QStringList updatedLines;
+  updatedLines.reserve(lines.size());
+  updatedLines.append(lines.first());
+
+  bool removed = false;
+  for (int i = 1; i < lines.size(); ++i) {
+    if (lines.at(i).trimmed().isEmpty()) {
+      continue;
+    }
+
+    QStringList fields = parseCsvLine(lines.at(i));
+
+    bool ok = false;
+    unsigned int rowId = fields.at(0).trimmed().toUInt(&ok);
+    if (ok && rowId == id) {
+      removed = true;
+      continue;
+    }
+
+    updatedLines.append(lines.at(i));
+  }
+
+  if (!removed) {
+    return false;
+  }
+
+  return writeAllLines(updatedLines);
+}
