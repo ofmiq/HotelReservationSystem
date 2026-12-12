@@ -1,12 +1,14 @@
 #include "AuthService.h"
 
+#include <memory>
+
 #include "PasswordHasher.h"
 #include "UserRepository.h"
 
 AuthResult AuthService::login(const QString& username, const QString& password) {
   QString trimmedUsername = username.trimmed();
   if (trimmedUsername.isEmpty() || password.isEmpty()) {
-    return {false, AUTH_ERRORS::LOGIN_EMPTY_ERROR};
+    return {false, AUTH_ERRORS::LOGIN_PASSWORD_EMPTY_ERROR};
   }
 
   std::unique_ptr<User> user = repository.findUserByUsername(username);
@@ -20,4 +22,42 @@ AuthResult AuthService::login(const QString& username, const QString& password) 
 
   this->user = std::move(user);
   return {true, AUTH_ERRORS::OK};
+}
+
+AuthResult AuthService::registerPersonalGuest(const QString& username, const QString& password,
+                                              const QString& name, const QString& surname,
+                                              const QString& address) {
+  QString trimmedUsername = username.trimmed();
+  if (trimmedUsername.isEmpty() || password.isEmpty()) {
+    return {false, AUTH_ERRORS::LOGIN_PASSWORD_EMPTY_ERROR};
+  }
+
+  AuthResult validation = validate(username, password);
+  if (!validation.ok) {
+    return validation;
+  }
+
+  QString trimmedName = name.trimmed();
+  QString trimmedSurname = surname.trimmed();
+  QString trimmedAddress = address.trimmed();
+
+  if (trimmedName.isEmpty() || trimmedSurname.isEmpty() || trimmedAddress.isEmpty()) {
+    return {false, AUTH_ERRORS::DETAILS_EMPTY_ERROR};
+  }
+
+  if (repository.isUsernameTakenInCsv(trimmedUsername)) {
+    return {false, AUTH_ERRORS::LOGIN_TAKEN_ERROR};
+  }
+
+  QByteArray salt;
+  QByteArray hashedPassword = hashPassword(password, salt);
+
+  std::unique_ptr<User> user = std::make_unique<PersonalGuest>(
+      0, trimmedUsername, salt, hashedPassword, trimmedName, trimmedSurname, trimmedAddress);
+
+  if (!repository.addUser(std::move(user))) {
+    return {false, AUTH_ERRORS::SAVE_ERROR};
+  }
+
+  return {true, {}};
 }

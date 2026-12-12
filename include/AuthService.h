@@ -9,7 +9,7 @@
  */
 enum class AUTH_ERRORS {
   USER_NOT_FOUND_ERROR,
-  LOGIN_EMPTY_ERROR,
+  LOGIN_PASSWORD_EMPTY_ERROR,
   LOGIN_PASSWORD_INCORECT_ERROR,
   LOGIN_TAKEN_ERROR,
   SHORT_PASSWORD_ERROR,
@@ -28,7 +28,7 @@ class AuthService {
  private:
   UserRepository& repository;
   std::unique_ptr<User> user;
-  bool validate(const QString& username, const QString& password) const;
+  AuthResult validate(const QString& username, const QString& password) const;
 
  public:
   AuthService(UserRepository& repository) : repository(repository) {}
