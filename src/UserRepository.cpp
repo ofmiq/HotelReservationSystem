@@ -1,7 +1,5 @@
 #include "UserRepository.h"
 
-#include <qglobal.h>
-
 #include <QFile>
 #include <QSaveFile>
 #include <QTextStream>
