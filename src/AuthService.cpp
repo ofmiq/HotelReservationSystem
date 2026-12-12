@@ -6,6 +6,17 @@
 #include "User.h"
 #include "UserRepository.h"
 
+AuthResult AuthService::validate(const QString& username, const QString& password) const {
+  QString trimmedUsername = username.trimmed();
+  if (trimmedUsername.isEmpty()) {
+    return {false, AUTH_ERRORS::LOGIN_PASSWORD_INCORECT_ERROR};
+  }
+  if (password.size() < 6) {
+    return {false, AUTH_ERRORS::SHORT_PASSWORD_ERROR};
+  }
+  return {true, {}};
+}
+
 AuthResult AuthService::login(const QString& username, const QString& password) {
   QString trimmedUsername = username.trimmed();
   if (trimmedUsername.isEmpty() || password.isEmpty()) {
