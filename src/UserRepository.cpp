@@ -434,3 +434,53 @@ bool UserRepository::addUser(std::unique_ptr<User> user) {
   lines.append(serializeUserToRow(*user));
   return writeAllLines(lines);
 }
+
+bool UserRepository::updateUser(const User& updatedUser) {
+  unsigned int targetId = updatedUser.getId();
+  if (targetId == 0) {
+    return false;
+  }
+
+  if (allUsersLoaded) {
+    for (std::unique_ptr<User>& user : allUsers) {
+      if (user && user->getId() == targetId) {
+        std::unique_ptr<User> replacement =
+            createUserFromFields(parseCsvLine(serializeUserToRow(updatedUser)));
+        if (!replacement) {
+          return false;
+        }
+        user = std::move(replacement);
+        return saveAllUsersToCsv();
+      }
+    }
+    return false;
+  }
+
+  QStringList lines = readAllLinesFromCsv();
+  if (lines.isEmpty()) {
+    return false;
+  }
+
+  bool found = false;
+  for (int i = 1; i < lines.size(); ++i) {
+    if (lines.at(i).trimmed().isEmpty()) {
+      continue;
+    }
+
+    QStringList fields = parseCsvLine(lines.at(i));
+
+    bool ok = false;
+    unsigned int id = fields.at(0).trimmed().toUInt(&ok);
+    if (ok && id == targetId) {
+      lines[i] = serializeUserToRow(updatedUser);
+      found = true;
+      break;
+    }
+  }
+
+  if (!found) {
+    return false;
+  }
+
+  return writeAllLines(lines);
+}
