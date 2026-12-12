@@ -10,6 +10,27 @@
 #include "PasswordHasher.h"
 #include "User.h"
 
+QStringList UserRepository::readAllLinesFromCsv() const {
+  QFile file(filePath);
+  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    return {};
+  }
+
+  QTextStream in(&file);
+  in.setEncoding(QStringConverter::Utf8);
+
+  QStringList lines;
+  while (!in.atEnd()) {
+    QString line = in.readLine();
+    if (line.trimmed().isEmpty()) {
+      continue;
+    }
+    lines.push_back(line);
+  }
+
+  return lines;
+}
+
 bool UserRepository::writeAllLines(const QStringList& lines) const {
   QSaveFile file(filePath);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
