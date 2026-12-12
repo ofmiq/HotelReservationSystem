@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "PasswordHasher.h"
+#include "User.h"
 #include "UserRepository.h"
 
 AuthResult AuthService::login(const QString& username, const QString& password) {
@@ -96,6 +97,34 @@ AuthResult AuthService::registerCompanyGuest(const QString& username, const QStr
   std::unique_ptr<User> user =
       std::make_unique<CompanyGuest>(0, trimmedUsername, salt, hashedPassword, trimmedName,
                                      trimmedSurname, trimmedAddress, trimmedCompanyName, isVat);
+
+  if (!repository.addUser(std::move(user))) {
+    return {false, AUTH_ERRORS::SAVE_ERROR};
+  }
+
+  return {true, {}};
+}
+
+AuthResult AuthService::registerReceptionist(const QString& username, const QString& password) {
+  QString trimmedUsername = username.trimmed();
+  if (trimmedUsername.isEmpty() || password.isEmpty()) {
+    return {false, AUTH_ERRORS::LOGIN_PASSWORD_EMPTY_ERROR};
+  }
+
+  AuthResult validation = validate(username, password);
+  if (!validation.ok) {
+    return validation;
+  }
+
+  if (repository.isUsernameTakenInCsv(trimmedUsername)) {
+    return {false, AUTH_ERRORS::LOGIN_TAKEN_ERROR};
+  }
+
+  QByteArray salt;
+  QByteArray hashedPassword = hashPassword(password, salt);
+
+  std::unique_ptr<User> user =
+      std::make_unique<Receptionist>(0, trimmedUsername, salt, hashedPassword);
 
   if (!repository.addUser(std::move(user))) {
     return {false, AUTH_ERRORS::SAVE_ERROR};
