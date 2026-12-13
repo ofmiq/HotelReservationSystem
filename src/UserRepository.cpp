@@ -46,6 +46,24 @@ bool UserRepository::writeAllLines(const QStringList& lines) const {
   return file.commit();
 }
 
+bool UserRepository::saveAllUsersToCsv() const {
+  QStringList lines;
+  lines.reserve(allUsers.size() + 1);
+  lines.append("id,role,username,salt,hashedPassword,name,surname,address,companyName,isVat");
+
+  for (size_t i = 0; i < allUsers.size(); ++i) {
+    if (!allUsers[i]) {
+      continue;
+    }
+    QString row = serializeUserToRow(*allUsers[i]);
+    if (!row.isEmpty()) {
+      lines.append(row);
+    }
+  }
+
+  return writeAllLines(lines);
+}
+
 QStringList UserRepository::parseCsvLine(const QString& line) const {
   QStringList fields;
   QString current;
