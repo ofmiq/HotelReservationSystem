@@ -1,0 +1,2 @@
+id,role,username,salt,hashedPassword,name,surname,address,companyName,isVat
+1,admin,admin,ad209a90a736b95b,3d1d5fa9dc09c5aee817b348f9fcc18da179b12be2587df0e747e7969f0596bd,,,,,

@@ -48,4 +48,6 @@ class AuthService {
                                   const QString& address, const QString& companyName, bool isVat);
 
   AuthResult registerReceptionist(const QString& username, const QString& password);
+
+  QString parseError(const AUTH_ERRORS& error) const;
 };

@@ -143,3 +143,26 @@ AuthResult AuthService::registerReceptionist(const QString& username, const QStr
 
   return {true, {}};
 }
+
+QString AuthService::parseError(const AUTH_ERRORS& error) const {
+  switch (error) {
+    case AUTH_ERRORS::USER_NOT_FOUND_ERROR:
+      return "User not found";
+    case AUTH_ERRORS::LOGIN_PASSWORD_EMPTY_ERROR:
+      return "Login or password field is empty";
+    case AUTH_ERRORS::LOGIN_PASSWORD_INCORECT_ERROR:
+      return "Login or password is incorrect";
+    case AUTH_ERRORS::LOGIN_TAKEN_ERROR:
+      return "This login is already taken";
+    case AUTH_ERRORS::SHORT_PASSWORD_ERROR:
+      return "Password is too short";
+    case AUTH_ERRORS::DETAILS_EMPTY_ERROR:
+      return "Details are empty";
+    case AUTH_ERRORS::SAVE_ERROR:
+      return "Save error";
+    case AUTH_ERRORS::ADMIN_ACCESS_ERROR:
+      return "Action denied";
+    default:
+      return "Not definded error";
+  }
+}

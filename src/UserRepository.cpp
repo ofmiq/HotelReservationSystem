@@ -285,7 +285,7 @@ std::unique_ptr<User> UserRepository::findUserByUsername(const QString& username
     return nullptr;
   }
 
-  QSaveFile file(filePath);
+  QFile file(filePath);
   if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
     return nullptr;
   }
