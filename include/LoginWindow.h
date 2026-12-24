@@ -1,5 +1,4 @@
-#ifndef LOGINWINDOW_H
-#define LOGINWINDOW_H
+#pragma once
 
 #include <QDialog>
 
@@ -28,5 +27,3 @@ class LoginWindow : public QDialog {
   Ui::LoginWindow* ui;
   AuthService& authService;
 };
-
-#endif  // LOGINWINDOW_H
