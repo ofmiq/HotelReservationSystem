@@ -24,6 +24,7 @@ class LoginWindow : public QDialog {
  private slots:
   void onLoginClicked();
   void onRegisterClicked();
+  void onTogglePasswordClicked(bool checked);
 
  private:
   Ui::LoginWindow* ui;

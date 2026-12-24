@@ -12,6 +12,8 @@ LoginWindow::LoginWindow(AuthService& authService, QWidget* parent)
   connect(ui->pushButtonLogin, &QPushButton::clicked, this, &LoginWindow::onLoginClicked);
   connect(ui->lineEditPassword, &QLineEdit::returnPressed, this, &LoginWindow::onLoginClicked);
   connect(ui->pushButtonRegister, &QPushButton::clicked, this, &LoginWindow::onRegisterClicked);
+  connect(ui->toolButtonTogglePassword, &QToolButton::toggled, this,
+          &LoginWindow::onTogglePasswordClicked);
 }
 
 void LoginWindow::onLoginClicked() {
@@ -34,6 +36,10 @@ void LoginWindow::onLoginClicked() {
 void LoginWindow::onRegisterClicked() {
   ui->labelError->clear();
   emit registerRequested();
+}
+
+void LoginWindow::onTogglePasswordClicked(bool checked) {
+  ui->lineEditPassword->setEchoMode(checked ? QLineEdit::Normal : QLineEdit::Password);
 }
 
 LoginWindow::~LoginWindow() { delete ui; }
