@@ -363,8 +363,6 @@ unsigned int UserRepository::nextUserIdFromCsv() const {
 }
 
 bool UserRepository::isUsernameTakenInCsv(const QString& username) const {
-  bool isTaken = false;
-
   if (allUsersLoaded) {
     for (const std::unique_ptr<User>& user : allUsers) {
       if (user && user->getUsername() == username) {
