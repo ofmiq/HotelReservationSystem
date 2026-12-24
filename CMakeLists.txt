@@ -38,6 +38,13 @@ add_executable(HotelSystem
     ${PROJECT_UIS}
 )
 
+target_compile_options(HotelSystem PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Werror
+)
+
 target_include_directories(HotelSystem PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_BINARY_DIR}"
