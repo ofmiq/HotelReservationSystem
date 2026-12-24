@@ -19,9 +19,11 @@ class LoginWindow : public QDialog {
 
  signals:
   void loginSucceeded();
+  void registerRequested();
 
  private slots:
   void onLoginClicked();
+  void onRegisterClicked();
 
  private:
   Ui::LoginWindow* ui;
